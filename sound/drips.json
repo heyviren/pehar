@@ -1,0 +1,1 @@
+{"name":"bath_drips","says":"water dripping into a still pool in a stone room","kind":"ambience","dur":20,"space":"cathedral","layers":[{"sound":"water/drop","pitch":-3,"scatter":{"rate":0.55,"dur":19,"pitch":4,"gain":9},"lowpass":6000},{"sound":"underwater/deep","gain":-26,"lowpass":500}]}

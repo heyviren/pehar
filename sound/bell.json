@@ -1,0 +1,1 @@
+{"name":"brass_bell_soft","says":"a brass bell rung once, softly, in an open hall","space":"hall","layers":[{"sound":"bell/desk","pitch":-9,"lowpass":5200,"fade_in":0.004}]}

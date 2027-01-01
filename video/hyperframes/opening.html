@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Pehar, one day</title><script src="gsap.min.js"></script>
+<style>*{margin:0;box-sizing:border-box}body{background:#10152f}#root{position:relative;width:1280px;height:720px;overflow:hidden;background:#10152f}.h{position:absolute;inset:0;width:1280px;height:720px;object-fit:cover}.w{--p:0;-webkit-mask-image:linear-gradient(90deg,transparent calc(var(--p)*190% - 90%),#000 calc(var(--p)*190%));mask-image:linear-gradient(90deg,transparent calc(var(--p)*190% - 90%),#000 calc(var(--p)*190%))}</style></head><body>
+<div id="root" data-composition-id="root" data-width="1280" data-height="720" data-start="0" data-duration="12" data-fps="30">
+<img class="h clip" data-start="0" data-duration="12" data-track-index="0" src="assets/hero_noon.jpg" alt=""><img class="h w clip" id="c" data-start="0" data-duration="12" data-track-index="1" src="assets/hero_morn.jpg" alt=""><img class="h w clip" id="b" data-start="0" data-duration="12" data-track-index="2" src="assets/hero_night.jpg" alt=""><img class="h w clip" id="a" data-start="0" data-duration="12" data-track-index="3" src="assets/hero_dusk.jpg" alt=""><img class="h w clip" id="z" data-start="0" data-duration="12" data-track-index="4" src="assets/hero_noon.jpg" alt=""></div>
+<script>
+// Light leaves from one side to the other, as it does. The last picture is the first, so the loop has no seam.
+const tl=gsap.timeline({paused:true});[["#z",.9],["#a",3.7],["#b",6.7],["#c",9.4]].forEach(([q,t])=>tl.fromTo(q,{"--p":0},{"--p":1,duration:2.2,ease:"sine.inOut",immediateRender:true},t));
+window.__timelines={root:tl};
+</script></body></html>

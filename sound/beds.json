@@ -1,0 +1,5 @@
+{"sounds":[
+{"name":"lake","sound":"waves/rocks","want":"waves washing over rocks, a seamless loop of 20 seconds","loop":true},
+{"name":"shore","sound":"waves/sand","want":"small waves, a seamless loop of 20 seconds","loop":true},
+{"name":"birds","sound":"forest/morning","want":"birds singing, a seamless loop of 20 seconds","loop":true},
+{"name":"crickets","sound":"night/crickets","want":"crickets at night, a seamless loop of 20 seconds","loop":true}]}

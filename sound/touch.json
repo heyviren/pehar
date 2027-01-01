@@ -1,0 +1,11 @@
+{"sounds":[
+{"name":"road","want":"footsteps on gravel, 4 steps"},
+{"name":"suite","sound":"curtain/draw","want":"a curtain drawn"},
+{"name":"starbed","sound":"cloth/rustle","want":"cloth rustling"},
+{"name":"diyas","sound":"match/light","want":"a match struck and lit"},
+{"name":"massage","sound":"water/pour","want":"water poured"},
+{"name":"fire","sound":"glass/cheers","want":"two wine glasses clinked"},
+{"name":"swing","sound":"swing/creak","want":"a wooden swing creaking"},
+{"name":"stars","sound":"owl/hoot","want":"an owl hooting"},
+{"name":"bedtray","sound":"cup/set","want":"a cup set down on a saucer"},
+{"name":"jetty","sound":"drink/pour","want":"tea poured into a mug"}]}

@@ -1,0 +1,9 @@
+node_modules
+dist
+.cache
+.hyperframes
+*.blend1
+__pycache__
+sound/raw
+sound/tmp
+video/out/*_new.mp4

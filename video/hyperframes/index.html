@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Pehar, the reel</title><script src="gsap.min.js"></script>
+<style>
+@font-face{font-family:Hedvig;src:url(assets/serif.woff2) format("woff2")}@font-face{font-family:Hanken;src:url(assets/sans.woff2) format("woff2");font-weight:100 900}
+*{margin:0;box-sizing:border-box}body{background:#e6b9a0}#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#e6b9a0;color:#1b2044;font-family:Hanken,sans-serif}
+#wall{position:absolute;inset:0;background:#e6b9a0}#clock{position:absolute;left:80px;top:150px;font:400 250px/1 Hedvig,serif;letter-spacing:-11px;white-space:nowrap}
+#arch{position:absolute;left:80px;top:440px;width:920px;height:1060px;overflow:hidden;background:#1b2044;clip-path:path("M0 1060V470C0 250 190 90 460 0C730 90 920 250 920 470V1060Z")}#arch img{position:absolute;left:0;top:-45px;width:920px;height:1150px;object-fit:cover}
+.line{position:absolute;left:80px;top:1548px;width:920px;font-size:58px;font-weight:600;line-height:1.12}#sum{position:absolute;left:80px;top:1660px;font:400 128px/1 Hedvig,serif;letter-spacing:-4px;white-space:nowrap}
+#title{position:absolute;left:80px;top:150px;width:920px;font:400 104px/1 Hedvig,serif;letter-spacing:-4px}
+#end{position:absolute;left:80px;top:140px;width:920px;color:#1b2044}#end b{display:block;font:400 300px/.9 Hedvig,serif;letter-spacing:-14px}
+#btn{position:absolute;left:80px;top:1712px;padding:34px 62px;border-radius:99px;background:#b8321c;color:#fff;font-size:54px;font-weight:650}
+</style></head><body><div id="root" data-composition-id="root" data-width="1080" data-height="1920" data-start="0" data-duration="19" data-fps="30"></div>
+<script>
+const S=[["boat",15,1800,"Arrive by boat",0],["diyas",18.5,2400,"Swim among forty-four lamps",0],["fire",20.5,6400,"Dinner by the fire",1],["stars",23.5,3000,"An hour with the telescope",1],["starbed",27,34000,"Sleep on the roof",1],["bedtray",31.25,1600,"Breakfast in bed",0],["bath",35,3600,"The flower bath",0]],T0=2.5,D=1.9,root=document.getElementById("root");
+const full='data-start="0" data-duration="19"';
+root.innerHTML=`<div id="wall" class="clip" ${full} data-track-index="0"></div><div id="arch" class="clip" ${full} data-track-index="1"><img id="p_" src="assets/hero_noon.jpg" alt="">${S.map(s=>`<img id="p${s[0]}" src="assets/${s[0]}.jpg" alt="">`).join("")}<img id="pz" src="assets/hero_dusk.jpg" alt=""></div><div id="title" class="clip" ${full} data-track-index="2">A hotel where your day is the booking</div><div id="clock" class="clip" ${full} data-track-index="3">3 pm</div>${S.map((s,i)=>`<div class="line clip" id="l${i}" ${full} data-track-index="${10+i}">${s[3]}</div>`).join("")}<div id="sum" class="clip" ${full} data-track-index="4">₹0</div><div id="end" class="clip" ${full} data-track-index="5"><b>Pehar</b></div><div id="btn" class="clip" ${full} data-track-index="6">Reserve this day</div>`;
+const clock=h=>{const m=Math.round(h*12)*5,H=Math.floor(m/60)%24,M=m%60;return`${H%12||12}${M?":"+String(M).padStart(2,"0"):""} ${H<12?"am":"pm"}`},c=document.getElementById("clock"),q=document.getElementById("sum"),st={h:15,n:0},draw=()=>{c.textContent=clock(st.h);q.textContent="₹"+Math.round(st.n).toLocaleString("en-IN")};
+const tl=gsap.timeline({paused:true,onUpdate:draw}),hide={yPercent:104},inn={yPercent:0,duration:.62,ease:"expo.out"};
+gsap.set(S.map(s=>"#p"+s[0]).concat("#pz"),hide);gsap.set(".line,#clock,#sum,#end,#btn",{opacity:0});
+tl.fromTo("#arch",{scale:.9,transformOrigin:"50% 100%"},{scale:1,duration:1.1,ease:"expo.out"},0).fromTo("#p_",{scale:1.25},{scale:1.08,duration:2.8,ease:"none"},0).fromTo("#title",{y:70,opacity:0},{y:0,opacity:1,duration:.8,ease:"expo.out"},.1).to("#title",{y:-60,opacity:0,duration:.35,ease:"power2.in"},T0-.3);
+let n=0;S.forEach((s,i)=>{const t=T0+i*D,prev=i?S[i-1]:null;n+=s[2];
+ tl.to("#p"+s[0],inn,t).fromTo("#p"+s[0],{scale:1.14},{scale:1.03,duration:D+.5,ease:"none",immediateRender:false},t);
+ if(!i)tl.fromTo("#clock,#sum",{y:60,opacity:0},{y:0,opacity:1,duration:.6,ease:"expo.out"},t);else tl.to(st,{h:s[1],duration:.75,ease:"power2.inOut"},t-.25);
+ tl.to(st,{n,duration:.6,ease:"power2.out"},t+.3).fromTo("#l"+i,{y:44,opacity:0},{y:0,opacity:1,duration:.5,ease:"expo.out",immediateRender:false},t+.12).to("#l"+i,{opacity:0,y:-26,duration:.2},t+D-.14);
+ if(prev&&prev[4]!==s[4])tl.to("#wall",{backgroundColor:s[4]?"#141a3c":"#e6b9a0",duration:.6},t-.1).to("#clock,#sum,.line",{color:s[4]?"#ffd9a8":"#1b2044",duration:.5},t-.1)});
+const e=T0+S.length*D;tl.to("#pz",inn,e).fromTo("#pz",{scale:1.2},{scale:1.06,duration:3.4,ease:"none",immediateRender:false},e).to("#clock",{opacity:0,y:-50,duration:.3,ease:"power2.in"},e-.15).fromTo("#end",{y:80,opacity:0},{y:0,opacity:1,duration:.8,ease:"expo.out",immediateRender:false},e+.1).to("#sum",{y:-112,duration:.6,ease:"expo.out"},e+.25).fromTo("#btn",{y:60,opacity:0},{y:0,opacity:1,duration:.6,ease:"expo.out",immediateRender:false},e+.45).to("#btn",{scale:.94,duration:.12,yoyo:true,repeat:1},e+1.5);
+window.__timelines={root:tl};
+</script></body></html>
