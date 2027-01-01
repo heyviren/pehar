@@ -2,7 +2,7 @@
 
 A lake hotel where your day is the booking. You scroll through twenty-four hours in 3D, from three to three, and keep what you like. What you keep appears in the scene, adds to the price, and becomes the day you reserve. Pehar is an invented hotel: prices are samples and nothing is booked or charged.
 
-Live: https://pehar-seven.vercel.app
+Live: https://pehar-hotel.vercel.app
 
 ## Run it
 
