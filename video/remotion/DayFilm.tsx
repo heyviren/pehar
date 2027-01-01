@@ -29,7 +29,7 @@ function Arc({ items }: { items: Item[] }) {
 export const DayFilm: React.FC<DayProps> = ({ items, sum, date, base }) => {
   const f = useCurrentFrame(), src = (id: string) => base === undefined ? staticFile(`img/${id}.webp`) : `${base}${id}.webp`, n = items.length, pic = (id: string) => id === 'early' ? 'hero_morn' : id === 'late' ? 'wake' : id, end = INTRO + n * EACH
   return <AbsoluteFill style={{ background: '#1b2044', overflow: 'hidden' }}>
-    <AbsoluteFill style={{ justifyContent: 'center', padding: '0 76px', color: '#fff3e6' }}><Rise at={4} style={{ fontFamily: serif, fontSize: 188, lineHeight: .95, letterSpacing: '-.035em' }}>Your day at {NAME}</Rise><Rise at={14} style={{ fontFamily: sans, fontSize: 46, fontWeight: 500, marginTop: 34 }}>{longDate(date)}, from three to three</Rise></AbsoluteFill>
+    <AbsoluteFill style={{ justifyContent: 'center', padding: '0 76px', color: '#fff3e6' }}><Rise at={4} style={{ fontFamily: serif, fontSize: 172, lineHeight: 1.04, letterSpacing: '-.035em' }}>Your day at {NAME.replaceAll(' ', '\u00a0')}</Rise><Rise at={14} style={{ fontFamily: sans, fontSize: 46, fontWeight: 500, marginTop: 34 }}>{longDate(date)}, from three to three</Rise></AbsoluteFill>
     {items.map((it, i) => <Sequence key={it.id} from={INTRO + i * EACH - 12} durationInFrames={EACH + 42}><Scene it={it} i={i} n={n} src={src(pic(it.id))} /></Sequence>)}
     <Sequence from={end - 12}><Close src={src('hero_noon')} n={n} sum={sum} /></Sequence>
     {f < end + 200 && <Arc items={items} />}

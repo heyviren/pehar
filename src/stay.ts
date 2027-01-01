@@ -1,8 +1,8 @@
 // The stay: eight watches of three hours, what each one offers, and how a day becomes a price.
 // Every price here is a sample, in rupees, for two guests, taxes included.
-/** The hotel. A tithi is a day in the Indian calendar. It is invented, and so is everything it offers.
+/** The hotel. It is invented, and so is everything it offers.
  *  To rename it, change this, the <title> and two descriptions in index.html, and the end card in video/hyperframes/index.html. */
-export const NAME = 'Tithi'
+export const NAME = 'Palms Hotel'
 export type Option = { id: string; label: string; detail: string; price: number; at: number; line: string; spot?: [number, number, number] }
 export type Watch = { id: string; hour: number; title: string; text: string; required?: string; options: Option[] }
 

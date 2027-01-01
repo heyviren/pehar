@@ -1,6 +1,6 @@
-# Tithi
+# Palms Hotel
 
-A lake hotel where your day is the booking. You scroll through twenty-four hours in 3D, from three to three, and keep what you like. What you keep appears in the scene, adds to the price, and becomes the day you reserve. Tithi is an invented hotel: prices are samples and nothing is booked or charged.
+A lake hotel where your day is the booking. You scroll through twenty-four hours in 3D, from three to three, and keep what you like. What you keep appears in the scene, adds to the price, and becomes the day you reserve. Palms Hotel is an invented hotel: prices are samples and nothing is booked or charged.
 
 Live: https://pehar-hotel.vercel.app (the address is from its first name)
 
