@@ -6,7 +6,7 @@ import bpy, bmesh, time, json, re, numpy as np
 import kit as K, light
 A = sys.argv[sys.argv.index("--") + 1:]; R, NM, NV = int(A[0]), int(A[1]), int(A[2]); TMP = K.ROOT + "/.cache/bake"; os.makedirs(TMP, exist_ok=True); t0 = time.time()
 log = lambda *a: print("BAKE %4.0fs" % (time.time() - t0), *a, flush=True)
-bpy.ops.wm.open_mainfile(filepath=K.ROOT + "/.cache/pehar.blend"); S = bpy.context.scene; light.gpu(NM)
+bpy.ops.wm.open_mainfile(filepath=K.ROOT + "/.cache/hotel.blend"); S = bpy.context.scene; light.gpu(NM)
 def only(os_):
     bpy.ops.object.select_all(action="DESELECT"); [o.select_set(True) for o in os_]; bpy.context.view_layer.objects.active = os_[0]
 for o in list(bpy.data.objects):

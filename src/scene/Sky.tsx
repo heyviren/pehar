@@ -3,23 +3,30 @@ import { useMemo, useRef } from 'react'
 import * as T from 'three'
 import OFF from '../sky.json'
 import { live, small } from '../state'
-import { sunNow } from './materials'
-const load = (h: string) => { const t = new T.TextureLoader().load(`light/sky_${h}.webp`); t.wrapS = T.RepeatWrapping; t.minFilter = T.LinearFilter; t.generateMipmaps = false; return t }
-export const SKY = { sD: { value: load('day') }, sK: { value: load('dusk') }, sN: { value: load('night') }, sM: { value: load('morn') }, uO: { value: new T.Vector4(OFF.day, OFF.dusk, OFF.night, OFF.morn) }, uS: { value: new T.Vector4(1, 0, 0, 0) }, uSun: { value: new T.Vector3(0, 1, 0) }, uHaze: { value: new T.Color() } }
-/** Shared by the dome and the water. */
-export const SKYFN = `uniform sampler2D sD,sK,sN,sM; uniform vec4 uO,uS; uniform vec3 uSun,uHaze;
-vec3 dc(sampler2D t,vec2 u){vec3 v=texture2D(t,u).rgb; v=pow(v,vec3(2.2)); return v/max(1.-v,.02);}
-vec3 sky(vec3 d){ float u=atan(d.z,d.x)*.15915494+.5; float y=1.-acos(clamp(d.y,.004,1.))*.63661977; y=(y*512.+8.)/520.;
- vec3 c=vec3(0.); if(uS.x>.001)c+=dc(sD,vec2(u+uO.x,y))*vec3(1.05,1.15,1.3)*uS.x; if(uS.y>.001)c+=dc(sK,vec2(u+uO.y,y))*vec3(.98,.6,.46)*uS.y; if(uS.z>.001)c+=dc(sN,vec2(u+uO.z,y))*vec3(.02,.036,.085)*uS.z; if(uS.w>.001)c+=dc(sM,vec2(u+uO.w,y))*.9*uS.w;
+import { sunNow, U } from './materials'
+import { SUNDIRS } from './sunlight'
+const night = () => { const t = new T.TextureLoader().load('light/sky_night.webp'); t.wrapS = T.RepeatWrapping; t.minFilter = T.LinearFilter; t.generateMipmaps = false; return t }
+export const SKY = { sN: { value: night() }, uO: { value: OFF.night }, uS: { value: new T.Vector4(1, 0, 0, 0) }, uSun: { value: new T.Vector3(0, 1, 0) }, uTime: U.uTime }
+/** The air itself, shared by the dome, the water, the hills and the trees.
+ *  sky(d, clouds) is what you see looking along d. haze(d) is the colour distance turns into, looking that way. */
+export const skyFn = (octaves: number, dirs = true) => `uniform sampler2D sN; uniform float uO,uTime; uniform vec4 uS; uniform vec3 uSun; ${dirs ? SUNDIRS : ''}
+float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n1(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+1.),f.x),f.y);}
+float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<${octaves};i++){s+=a*n1(p);p=mat2(1.62,1.18,-1.18,1.62)*p+3.7;a*=.5;}return s;}
+vec3 air(vec3 d,vec3 sun,vec3 zen,vec3 mid,vec3 low,vec3 far,vec3 glow){ float y=max(d.y,0.),m=dot(d,sun),a=m*.5+.5; vec3 h=mix(far,low,a*a*a); vec3 c=mix(h,mid,1.-exp(-y*7.5)); c=mix(c,zen,1.-exp(-y*1.9)); m=max(m,0.); return c+glow*(pow(m,5.)*.16+pow(m,40.)*.3); }
+vec3 dayAir(vec3 d){return air(d,D0,vec3(.045,.13,.37),vec3(.15,.31,.58),vec3(.5,.6,.68),vec3(.36,.49,.62),vec3(.7,.6,.42));}
+vec3 duskAir(vec3 d){return air(d,D1,vec3(.085,.11,.27),vec3(.44,.25,.3),vec3(1.5,.58,.2),vec3(.36,.24,.33),vec3(1.9,.7,.22));}
+vec3 mornAir(vec3 d){return air(d,D3,vec3(.13,.24,.45),vec3(.47,.48,.56),vec3(1.25,.8,.5),vec3(.5,.45,.5),vec3(1.5,.85,.42));}
+vec3 haze(vec3 d){ d=normalize(vec3(d.x,.025,d.z)); vec3 c=uS.z*vec3(.0035,.0065,.0155); if(uS.x>.001)c+=dayAir(d)*.82*uS.x; if(uS.y>.001)c+=duskAir(d)*.72*uS.y; if(uS.w>.001)c+=mornAir(d)*.85*uS.w; return c; }
+vec3 sky(vec3 d,float clouds){ d.y=max(d.y,.002); vec3 c=vec3(0.); float up=smoothstep(.015,.22,d.y);
+ if(uS.x>.001)c+=dayAir(d)*uS.x; if(uS.y>.001)c+=duskAir(d)*uS.y; if(uS.w>.001)c+=mornAir(d)*uS.w;
+ if(uS.z>.001){ float u=atan(d.z,d.x)*.15915494+.5,y=1.-acos(clamp(d.y,.004,1.))*.63661977; vec3 v=pow(texture2D(sN,vec2(u+uO,(y*512.+8.)/520.)).rgb,vec3(2.2)); c+=v/max(1.-v,.02)*vec3(.02,.036,.085)*uS.z; }
+ float lit=uS.x+uS.y+uS.w; if(clouds>0.&&lit>.01){ vec2 p=d.xz/(d.y+.16)*1.15+uTime*vec2(.006,.003); vec2 w=vec2(fb(p*.7+5.),fb(p*.7+21.)); float n=fb(p+w*1.1),s=fb(p+w*1.1+normalize(uSun.xz)*.16);
+  float k=smoothstep(.55,.82,n+uS.y*.05)*up*(1.-.9*smoothstep(.13,.34,d.y)*uS.x); float wisp=smoothstep(.42,.9,fb(vec2(p.x*.5+p.y*.34,p.y*2.1-p.x*1.3)*.8+w))*.34*up; float edge=clamp((n-s)*5.+.58,0.,1.),m=pow(max(dot(d,uSun),0.),7.);
+  vec3 sun=vec3(1.18,1.12,1.04)*uS.x+vec3(1.75,.68,.34)*uS.y+vec3(1.5,1.02,.74)*uS.w,sh=vec3(.5,.58,.69)*uS.x+vec3(.31,.2,.29)*uS.y+vec3(.52,.48,.55)*uS.w; vec3 cc=mix(sh,sun,edge)*(1.+m*.7*(1.-k));
+  c=mix(c,cc,k*.86*clouds*min(lit,1.)); c=mix(c,mix(sun,c,.3),wisp*clouds*(1.-k)*min(lit,1.)); }
  return c; }`
 const VS = 'varying vec3 vD; void main(){ vD=(modelMatrix*vec4(position,0.)).xyz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); gl_Position.z=gl_Position.w*.99999; }'
-const HAZE = [new T.Color(.19, .24, .28), new T.Color(.2, .12, .13), new T.Color(.003, .006, .016), new T.Color(.34, .28, .24)]
-function ridge(dist: number, h: number, seed: number) {
-  const n = 240, p: number[] = [], f: number[] = [], r = (() => { let s = seed * 9301; return () => (s = (s * 9301 + 49297) % 233280) / 233280 })(), k = [1, 2, 4, 8, 17, 31].map(q => [Math.round((2 + r() * 3) * q), r() * 6, 1 / q ** .85])
-  for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, e = k.reduce((s, [q, o, w]) => s + Math.sin(a * q + o) * w, 0) / 2.2, y = Math.max(h * (.55 + .45 * e), h * .08); p.push(dist * Math.cos(a), -2, dist * Math.sin(a), dist * Math.cos(a), y, dist * Math.sin(a)); if (i < n) f.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2) }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(f); return g
-}
-const HILLS = [[210, 26, 3, .5], [390, 62, 5, .74], [640, 105, 9, .9]] as const
 /** Stars turn about a pole above the lake. In the eighth watch of the clock, 1 to 5 am, each one draws its own arc. */
 function Stars() {
   const g = useMemo(() => {
@@ -34,12 +41,11 @@ function Stars() {
 }
 export function Sky() {
   const { gl, scene } = useThree(), last = useRef([9, 9, 9, 9]), rt = useRef<T.WebGLRenderTarget>(null)
-  const dome = useMemo(() => new T.ShaderMaterial({ uniforms: SKY, vertexShader: VS, side: T.BackSide, depthWrite: false, fragmentShader: `varying vec3 vD; ${SKYFN} void main(){ vec3 d=normalize(vD); gl_FragColor=vec4(sky(vec3(d.x,abs(d.y),d.z)),1.); }` }), [])
+  const dome = useMemo(() => new T.ShaderMaterial({ uniforms: SKY, vertexShader: VS, side: T.BackSide, depthWrite: false, fragmentShader: `varying vec3 vD; ${skyFn(small ? 4 : 6)} void main(){ vec3 d=normalize(vD); vec3 c=sky(vec3(d.x,abs(d.y),d.z),1.); float s=dot(d,uSun); c+=(vec3(1.,.92,.78)*uS.x*14.+vec3(1.,.5,.2)*uS.y*16.+vec3(1.,.72,.42)*uS.w*14.)*smoothstep(.99985,.99993,s); gl_FragColor=vec4(c,1.); }` }), [])
   const tools = useMemo(() => { const s = new T.Scene(); s.add(new T.Mesh(new T.SphereGeometry(50, 32, 16), dome)); return { s, p: new T.PMREMGenerator(gl) } }, [gl, dome])
-  const hills = useMemo(() => HILLS.map(([d, h, s, f]) => ({ g: ridge(d, h, s), m: new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { ...SKY, f: { value: f } }, vertexShader: 'varying float y; void main(){ y=position.y; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: `varying float y; uniform float f; uniform vec3 uHaze; void main(){ gl_FragColor=vec4(mix(uHaze*vec3(.28,.36,.38),uHaze*1.35,f*mix(1.15,.8,clamp(y/60.,0.,1.))),1.); }` }) })), [])
   useFrame(() => {
-    const w = live.w, s = w[0] + w[1] + w[2] * (1 - w[1]) + w[3]; SKY.uS.value.set(w[0] / s, w[1] / s, w[2] * (1 - w[1]) / s, w[3] / s); SKY.uSun.value.copy(sunNow); const h = SKY.uHaze.value.setRGB(0, 0, 0), q = SKY.uS.value.toArray(); HAZE.forEach((c, i) => { h.r += c.r * q[i]; h.g += c.g * q[i]; h.b += c.b * q[i] })
-    if (q.some((v, i) => Math.abs(v - last.current[i]) > .07) && [SKY.sD, SKY.sK, SKY.sN, SKY.sM].every((t, i) => q[i] < .001 || t.value.image)) { const n = tools.p.fromScene(tools.s, 0, .1, 100, { size: 128 }); scene.environment = n.texture; rt.current?.dispose(); rt.current = n; last.current = q }
+    const w = live.w, s = w[0] + w[1] + w[2] * (1 - w[1]) + w[3]; SKY.uS.value.set(w[0] / s, w[1] / s, w[2] * (1 - w[1]) / s, w[3] / s); SKY.uSun.value.copy(sunNow); const q = SKY.uS.value.toArray()
+    if (q.some((v, i) => Math.abs(v - last.current[i]) > .07) && (q[2] < .001 || SKY.sN.value.image)) { const n = tools.p.fromScene(tools.s, 0, .1, 100, { size: 128 }); scene.environment = n.texture; rt.current?.dispose(); rt.current = n; last.current = q }
   })
-  return <><mesh material={dome} renderOrder={-10} frustumCulled={false}><sphereGeometry args={[900, 48, 24]} /></mesh>{hills.map((h, i) => <mesh key={i} geometry={h.g} material={h.m} frustumCulled={false} renderOrder={-4 - i} />)}<Stars /></>
+  return <><mesh material={dome} renderOrder={-10} frustumCulled={false}><sphereGeometry args={[900, 48, 24]} /></mesh><Stars /></>
 }

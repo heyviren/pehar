@@ -1,9 +1,11 @@
-// Pictures of the running site. node scripts/look.mjs <out dir> <width>x<height> <place ...>   A place is 0..8, 9 is the plan, 2.5 is halfway between.
-import puppeteer from 'puppeteer-core'
+// Pictures of the running site. node scripts/look.mjs <out dir> <width>x<height> <place ...>   A place is 0..8, 9 is the plan, 2.5 is halfway between. STILL=1 skips the walking, for slow machines. LITE=1 is the version slower computers get.
+import { browser } from './browser.mjs'
 import fs from 'node:fs'
 const [, , out, size, ...at] = process.argv, [w, h] = size.split('x').map(Number), phone = w < 600; fs.mkdirSync(out, { recursive: true })
-const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--hide-scrollbars'] }), p = await b.newPage(), bad = new Set()
+const b = await browser(), p = await b.newPage(), bad = new Set()
 p.on('console', m => ['error', 'warn'].includes(m.type()) && bad.add(m.text().slice(0, 600))); p.on('pageerror', e => bad.add('PAGE ' + e.message.slice(0, 600))); p.on('response', r => r.status() > 399 && bad.add(r.status() + ' ' + r.url()))
+if (process.env.STILL) await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }])
+if (!process.env.LITE) await p.evaluateOnNewDocument(() => { window.__full = true; Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 8 }) })
 await p.setViewport({ width: w, height: h, deviceScaleFactor: 1, isMobile: phone, hasTouch: phone }); const t = Date.now(); await p.goto((process.env.URL ?? 'http://localhost:5210/') + (process.env.HASH ?? '#boat.starbed.diyas.fire.stars.early.bedtray.bath'), { waitUntil: 'domcontentloaded' })
 await p.waitForFunction(() => document.querySelector('.veil.off') || !document.querySelector('.veil'), { timeout: 45000 }).catch(() => bad.add('NEVER READY')); console.log('ready', Date.now() - t, 'ms'); await new Promise(r => setTimeout(r, 1900))
 for (const a of at) {

@@ -4,7 +4,7 @@ import bpy, math, time
 from mathutils import Vector
 import kit as K, light
 A = sys.argv[sys.argv.index("--") + 1:]; W, H, N, OUT = int(A[0]), int(A[1]), int(A[2]), A[3]
-bpy.ops.wm.open_mainfile(filepath=K.ROOT + "/.cache/pehar.blend"); S = bpy.context.scene; light.gpu(N)
+bpy.ops.wm.open_mainfile(filepath=K.ROOT + "/.cache/hotel.blend"); S = bpy.context.scene; light.gpu(N)
 # hour, lamps, exposure, camera, looks at, lens, choices shown
 SHOTS = {       # one upright photograph for everything a guest can choose
     "boat": ("day", 0, 0, (.2, -31.6, 1.9), (2.6, -12, .9), 30, ["boat"]),

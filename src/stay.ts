@@ -1,11 +1,14 @@
-// The stay: eight pehars (three-hour watches), what each one offers, and how a day becomes a price.
-// Pehar is an invented hotel. Every price here is a sample, in rupees, for two guests, taxes included.
+// The stay: eight watches of three hours, what each one offers, and how a day becomes a price.
+// Every price here is a sample, in rupees, for two guests, taxes included.
+/** The hotel. A tithi is a day in the Indian calendar. It is invented, and so is everything it offers.
+ *  To rename it, change this, the <title> and two descriptions in index.html, and the end card in video/hyperframes/index.html. */
+export const NAME = 'Tithi'
 export type Option = { id: string; label: string; detail: string; price: number; at: number; line: string; spot?: [number, number, number] }
-export type Pehar = { id: string; hour: number; title: string; text: string; required?: string; options: Option[] }
+export type Watch = { id: string; hour: number; title: string; text: string; required?: string; options: Option[] }
 
 /** `hour` and `at` count on past midnight: 27 is 3 am. Spots are where the choice sits in the 3D scene. */
-export const PEHARS: Pehar[] = [
-  { id: 'arrive', hour: 15, title: 'How will you arrive?', text: 'Your day here has eight pehars, the old three-hour watches. It starts when your feet touch the jetty.', required: 'road', options: [
+export const WATCHES: Watch[] = [
+  { id: 'arrive', hour: 15, title: 'How will you arrive?', text: 'Your day here has eight watches, three hours each. It starts when your feet touch the jetty.', required: 'road', options: [
     { id: 'boat', label: 'By boat', detail: 'Twenty minutes from town, under a canopy', price: 1800, at: 15, line: 'Arrive by boat', spot: [2.75, 1.35, 24.6] },
     { id: 'road', label: 'By road', detail: 'Lamps mark the way in', price: 0, at: 15, line: 'Arrive by road', spot: [-1.6, .75, .4] }] },
   { id: 'sleep', hour: 16.5, title: 'Where will you sleep?', text: 'The suite opens straight onto the water. Or sleep on the roof, as families here do in summer.', required: 'suite', options: [
@@ -31,14 +34,14 @@ export const PEHARS: Pehar[] = [
 ]
 export type Picks = Record<string, string | null>
 export const LEAVE = 39
-export const emptyPicks = (): Picks => Object.fromEntries(PEHARS.map(p => [p.id, p.required ?? null]))
+export const emptyPicks = (): Picks => Object.fromEntries(WATCHES.map(p => [p.id, p.required ?? null]))
 /** Choosing again takes it away, unless the stay cannot go without one (a way in, a bed). */
-export const choose = (picks: Picks, pehar: string, option: string): Picks => {
-  const p = PEHARS.find(p => p.id === pehar)
+export const choose = (picks: Picks, watch: string, option: string): Picks => {
+  const p = WATCHES.find(p => p.id === watch)
   if (!p?.options.some(o => o.id === option)) return picks
-  return { ...picks, [pehar]: picks[pehar] === option ? p.required ?? null : option }
+  return { ...picks, [watch]: picks[watch] === option ? p.required ?? null : option }
 }
-export const chosen = (picks: Picks) => PEHARS.flatMap(p => p.options.filter(o => o.id === picks[p.id]).map(o => ({ ...o, pehar: p.id }))).sort((a, b) => a.at - b.at)
+export const chosen = (picks: Picks) => WATCHES.flatMap(p => p.options.filter(o => o.id === picks[p.id]).map(o => ({ ...o, watch: p.id }))).sort((a, b) => a.at - b.at)
 export const total = (picks: Picks) => chosen(picks).reduce((s, o) => s + o.price, 0)
 export const rupees = (n: number) => '₹' + n.toLocaleString('en-IN')
 export const clock = (h: number) => { const m = Math.round(h * 60), H = Math.floor(m / 60) % 24, M = m % 60; return `${H % 12 || 12}${M ? ':' + String(M).padStart(2, '0') : ''} ${H < 12 ? 'am' : 'pm'}` }
@@ -47,4 +50,4 @@ export const addDays = (iso: string, n: number) => { const [y, m, d] = iso.split
 export const longDate = (iso: string) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
 /** Shared links carry the day: #boat.starbed.diyas */
 export const toHash = (picks: Picks) => '#' + chosen(picks).map(o => o.id).join('.')
-export const fromHash = (hash: string): Picks => hash.replace(/^#/, '').split('.').reduce((s, id) => { const p = PEHARS.find(p => p.options.some(o => o.id === id)); return p ? { ...s, [p.id]: id } : s }, emptyPicks())
+export const fromHash = (hash: string): Picks => hash.replace(/^#/, '').split('.').reduce((s, id) => { const p = WATCHES.find(p => p.options.some(o => o.id === id)); return p ? { ...s, [p.id]: id } : s }, emptyPicks())

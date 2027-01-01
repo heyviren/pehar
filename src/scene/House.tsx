@@ -6,6 +6,8 @@ import PLAN from '../plan.json'
 import TREES from '../trees.json'
 import { live, reduced, useStay } from '../state'
 import { surface, tick, U } from './materials'
+import { blossom } from './Land'
+import { SUNLIT } from './sunlight'
 const flameMat = (kind: 'lamp' | 'pick', on: { value: number }) => new T.ShaderMaterial({ uniforms: { uTime: U.uTime, uOn: on }, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide,
   vertexShader: 'uniform float uTime,uOn; varying float vF; void main(){ vec3 p=position; float s=dot(floor(p.xz*3.),vec2(1.7,9.2)); vF=.82+.18*sin(uTime*9.+s)*sin(uTime*5.3+s*2.); p.x+=sin(uTime*4.+s+p.y*30.)*.004; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }',
   fragmentShader: 'uniform float uOn; varying float vF; void main(){ gl_FragColor=vec4(vec3(5.,2.1,.62)*vF*uOn,1.); }' })
@@ -16,7 +18,7 @@ export function House() {
   const shell = useGLTF('models/shell.glb', false, true), props = useGLTF('models/props.glb', false, true), { camera } = useThree(), lamp = useMemo(() => ({ value: 0 }), []), swing = useRef<T.Group>(null!)
   const built = useMemo(() => {
     const fixed: T.Object3D[] = [], sw: T.Object3D[] = [], picks: Record<string, Group> = {}, inst: T.Object3D[] = []
-    shell.scene.traverse(o => { const m = o as T.Mesh; if (m.isMesh) { m.material = surface(m.material as T.MeshStandardMaterial, true, 'shell') } })
+    shell.scene.traverse(o => { const m = o as T.Mesh; if (m.isMesh) { if ((m.material as T.Material).name === 'grass') { m.visible = false; return } m.material = surface(m.material as T.MeshStandardMaterial, true, 'shell'); m.layers.enable(SUNLIT) } })
     shell.scene.updateMatrixWorld(true); props.scene.updateMatrixWorld(true)
     const tree: [T.BufferGeometry, T.Material, T.Matrix4][] = []
     for (const top of [...props.scene.children]) {
@@ -33,7 +35,8 @@ export function House() {
     const C = new T.Matrix4().set(1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1), Ci = C.clone().invert()
     // the first tree is where it was exported; the others are moved from there. Compressed positions stay untouched.
     const first = C.clone().multiply(new T.Matrix4().fromArray(TREES[0])).multiply(Ci).invert()
-    for (const [geo, mat, at] of tree) { const im = new T.InstancedMesh(geo, mat, TREES.length); TREES.forEach((a, i) => im.setMatrixAt(i, C.clone().multiply(new T.Matrix4().fromArray(a)).multiply(Ci).multiply(first).multiply(at))); im.frustumCulled = false; inst.push(im) }
+    for (const [geo, mat, at] of tree) { const im = new T.InstancedMesh(geo, mat, TREES.length); TREES.forEach((a, i) => im.setMatrixAt(i, C.clone().multiply(new T.Matrix4().fromArray(a)).multiply(Ci).multiply(first).multiply(at))); im.frustumCulled = false; im.layers.enable(SUNLIT); inst.push(im); if (/leaves/.test(mat.name)) { inst[inst.length - 1] = blossom(geo, at, im) } }
+    for (const o of [...fixed, ...sw]) o.traverse(q => { if ((q as T.Mesh).isMesh && !/flame|glow/.test(o.name)) q.layers.enable(SUNLIT) })
     return { fixed, sw, picks, inst }
   }, [shell, props, lamp])
   const chosen = useStay(s => s.picks), want = useMemo(() => new Set(Object.values(chosen)), [chosen])

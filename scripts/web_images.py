@@ -25,7 +25,7 @@ def tex(k):
     for s in "dn": Image.open(f"{PH}/tex/{n}_{s}.jpg").convert("RGB").resize((px, px), 3).save(f"{OUT}/tex/{k}_{s}.webp", quality=80 if s == "d" else 84)
 with ThreadPoolExecutor(6) as p:
     j = []
-    if "sky" in WHAT: j.append(p.map(sky, SKY))
+    if "sky" in WHAT: j.append(p.map(sky, ["night"]))      # the other three skies are made in code now
     if "tex" in WHAT: list(p.map(tex, T))
     if "light" in WHAT: list(p.map(lightmap, SKY))
     for r in j: json.dump(dict(r), open("src/sky.json", "w"))

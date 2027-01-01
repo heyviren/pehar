@@ -1,11 +1,11 @@
-// What Pehar sounds like. Each bed is as loud as the hour and the place allow; each choice has one short real sound.
+// What the hotel sounds like. Each bed is as loud as the hour and the place allow; each choice has one short real sound.
 import { weights } from './hours.ts'
 export type Bed = 'lake' | 'birds' | 'crickets' | 'fire' | 'trees' | 'drips'
 export const BEDS: Bed[] = ['lake', 'birds', 'crickets', 'fire', 'trees', 'drips']
 /** Every bed file is a 20 s loop with PAD seconds of itself before and after, so the seam never falls on a codec's edge. */
 export const LOOP = 20, PAD = .5
 const near = (s: number, at: number, r = .8) => { const t = Math.max(0, 1 - Math.abs(s - at) / r); return t * t * (3 - 2 * t) }
-/** s: where the guest stands (0 the cover, 1..8 the pehars, 9 the itinerary). hour: the clock there. */
+/** s: where the guest stands (0 the cover, 1..8 the watches, 9 the itinerary). hour: the clock there. */
 export const mix = (s: number, hour: number, picks: Record<string, string | null> = {}): Record<Bed, number> => {
   const [day, dusk, night, morn] = weights(hour), indoors = Math.max(near(s, 2), near(s, 7) * .8, near(s, 8)), out = 1 - .72 * indoors, jetty = Math.max(near(s, 0, 1), near(s, 1, 1), near(s, 9) * .6)
   return {       // 9 is the itinerary, back at the water

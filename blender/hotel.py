@@ -1,4 +1,4 @@
-"""Builds the hotel and saves .cache/pehar.blend.
+"""Builds the hotel and saves .cache/hotel.blend.
 Object names: <group>__<material or thing>. Groups: shell (lightmap), prop/detail (light per vertex), swing, pick-<choice> (shown when chosen), glow (flames), tree, far, lake."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy, math, random, json
@@ -177,5 +177,5 @@ plate(rect(-900, 900, -900, 900), [], -2.3, -2.25, "lakebed", "lake__bed")
 json.dump(dict(lamps=L, fire=[*FIRE, 0], pool=POOL, bath=BATH, roof=Z, table=[*TB, tz]), open(os.path.join(K.ROOT, "src", "plan.json"), "w"))
 names = {}
 for o in bpy.data.objects: k = o.name.split(".")[0]; names[k] = names.get(k, 0) + 1
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(K.ROOT, ".cache", "pehar.blend"), compress=False)
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(K.ROOT, ".cache", "hotel.blend"), compress=False)
 print("BUILT", len(bpy.data.objects), "objects", sum(len(p.vertices) - 2 for m in bpy.data.meshes for p in m.polygons), "unique tris"); print(names)
